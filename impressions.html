@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Impressions — HCPM Summer School 2026</title>
-<meta name="description" content="Photo impressions from the HCPM Summer School 2026 — coming soon after the event, 14–18 September 2026, NAIST, Ikoma, Nara, Japan." />
+<meta name="description" content="Photo impressions from the HCPM Summer School 2026, 14–18 September 2026, NAIST, Ikoma, Nara, Japan." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -72,27 +72,61 @@
   }
   .page-head p { max-width: 560px; margin-top: 18px; font-size: 17px; color: #3A342C; }
 
-  /* ---- GALLERY PLACEHOLDER ---- */
-  .gallery-section { padding: 64px 0 96px; }
-  .gallery-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  /* ---- GALLERY ---- */
+  .gallery-section { padding: 56px 0 96px; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  /* Every tile is a fixed 4:3 box. The image is taken out of flow and fills
+     the box, so the photo's own proportions can never change the tile size. */
+  .gallery-photo {
+    position: relative; display: block; overflow: hidden;
+    aspect-ratio: 4 / 3; min-width: 0; min-height: 0;
+    background: var(--hair); cursor: zoom-in;
   }
-  .gallery-slot {
-    aspect-ratio: 4 / 3; border: 1.5px dashed var(--hair);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--muted); opacity: .55;
+  .gallery-photo img {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center; display: block;
+    transition: transform .5s cubic-bezier(.2,.7,.2,1);
   }
-  .gallery-slot svg { width: 28px; height: 28px; }
-  .gallery-photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; }
-  .gallery-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .gallery-note {
-    margin-top: 40px; text-align: center;
-    font-family: var(--body); font-size: 14px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase; color: var(--blue);
+  .gallery-photo:hover img, .gallery-photo:focus-visible img { transform: scale(1.04); }
+  .gallery-photo:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  /* Two group photos are shown large (2 x 2 tiles) */
+  .gallery-photo.feature { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  @media (max-width: 900px) {
+    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-photo.feature { grid-row: span 1; aspect-ratio: 4 / 3; }
   }
-  .gallery-note span { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
-  @media (max-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .gallery-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-photo.feature { grid-column: span 1; }
+  }
+
+  /* ---- LIGHTBOX ---- */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    background: rgba(20,18,16,.94);
+    align-items: center; justify-content: center;
+  }
+  .lightbox.open { display: flex; }
+  /* Fixed 4:3 stage: every photo opens in the same frame, whatever its
+     resolution or orientation. Small files are scaled up, large ones down. */
+  .lb-stage {
+    width: min(calc(100vw - 140px), calc((100vh - 110px) * 4 / 3));
+    aspect-ratio: 4 / 3; position: relative;
+  }
+  .lb-stage img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .lightbox button {
+    position: absolute; background: none; border: 0; color: var(--paper); cursor: pointer;
+    font-family: var(--body); font-size: 30px; line-height: 1; padding: 14px 18px; opacity: .75; transition: opacity .2s;
+  }
+  .lightbox button:hover, .lightbox button:focus-visible { opacity: 1; }
+  .lb-close { top: 10px; right: 12px; }
+  .lb-prev  { left: 8px;  top: 50%; transform: translateY(-50%); }
+  .lb-next  { right: 8px; top: 50%; transform: translateY(-50%); }
+  .lb-count { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #B0AAA2; font-size: 13px; font-weight: 600; letter-spacing: .06em; }
+  @media (max-width: 680px) {
+    .lb-stage { width: min(100vw, calc((100vh - 150px) * 4 / 3)); }
+    .lb-prev, .lb-next { top: auto; bottom: 4px; transform: none; }
+  }
 
   /* ---- FOOTER ---- */
   footer { padding: 32px 0; border-top: 1px solid var(--hair); }
@@ -109,6 +143,10 @@
   .foot-links { display: flex; gap: 18px; align-items: center; }
   .foot-links a { font-family: var(--body); font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .2s; }
   .foot-links a:hover { color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-photo img { transition: none; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
@@ -133,28 +171,44 @@
 <header class="page-head">
   <div class="wrap">
     <h1>Impressions</h1>
-    <p>Photos and highlights from the HCPM Summer School, 14–18 September 2026, NAIST, Ikoma, Japan. Updated throughout the week.</p>
+    <p>Photos and highlights from the HCPM Summer School, 14–18 September 2026, NAIST, Ikoma, Japan.</p>
   </div>
 </header>
 
-<!-- ── GALLERY (placeholder) ───────────────────────────────────────────── -->
+<!-- ── GALLERY ──────────────────────────────────────────────────────────────
+     To add a photo: copy one <a class="gallery-photo"> line and change the
+     file name in both href and src. File names are case-sensitive (107.JPG).
+     Add class "feature" for a large tile. Use style="object-position: ..."
+     on the <img> to choose which part of a photo stays visible in the crop. -->
 <section class="gallery-section">
   <div class="wrap">
-    <div class="gallery-grid">
-      <a class="gallery-photo" href="images/impressions/101.jpeg" target="_blank"><img src="images/impressions/101.jpeg" alt="HCPM Summer School 2026 impression" loading="lazy" /></a>
-      <a class="gallery-photo" href="images/impressions/102.jpeg" target="_blank"><img src="images/impressions/102.jpeg" alt="HCPM Summer School 2026 impression" loading="lazy" /></a>
-      <a class="gallery-photo" href="images/impressions/103.jpeg" target="_blank"><img src="images/impressions/103.jpeg" alt="HCPM Summer School 2026 impression" loading="lazy" /></a>
-      <a class="gallery-photo" href="images/impressions/104.jpeg" target="_blank"><img src="images/impressions/104.jpeg" alt="HCPM Summer School 2026 impression" loading="lazy" style="object-position: center top;" /></a>
-      <a class="gallery-photo" href="images/impressions/105.jpeg" target="_blank"><img src="images/impressions/105.jpeg" alt="HCPM Summer School 2026 impression" loading="lazy" /></a>
-      <a class="gallery-photo" href="images/impressions/105.jpeg" target="_blank"><img src="images/impressions/106.jpeg" alt="HCPM Summer School 2026 impression" loading="lazy" /></a>
-      <div class="gallery-slot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8 5l1.2-2h5.6L16 5"/></svg></div>
-    </div>
-    <div class="gallery-note">
-      More coming soon
-      <span>Check back throughout the week for more from the summer school.</span>
+    <div class="gallery-grid" id="gallery">
+      <a class="gallery-photo feature" href="images/impressions/106.jpg"><img src="images/impressions/106.jpg" alt="Group photo of participants and faculty at NAIST" /></a>
+      <a class="gallery-photo" href="images/impressions/101.jpeg"><img src="images/impressions/101.jpeg" alt="Lecture in the lecture hall" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/108.jpeg"><img src="images/impressions/108.jpeg" alt="Stone steps and torii gate on the excursion" loading="lazy" style="object-position: center 30%;" /></a>
+      <a class="gallery-photo" href="images/impressions/103.jpeg"><img src="images/impressions/103.jpeg" alt="Lecture session" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/107.JPG"><img src="images/impressions/107.JPG" alt="Group at a viewpoint during the excursion" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/111.jpg"><img src="images/impressions/111.jpg" alt="Team presentation" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/109.JPG"><img src="images/impressions/109.JPG" alt="View over the Ikoma mountain area" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/105.jpeg"><img src="images/impressions/105.jpeg" alt="Lecture session" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/112.jpg"><img src="images/impressions/112.jpg" alt="Team presentation" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/104.jpeg"><img src="images/impressions/104.jpeg" alt="Lecturer presenting" loading="lazy" style="object-position: center 22%;" /></a>
+      <a class="gallery-photo" href="images/impressions/113.jpg"><img src="images/impressions/113.jpg" alt="Team presentation" loading="lazy" /></a>
+      <a class="gallery-photo feature" href="images/impressions/110.jpg"><img src="images/impressions/110.jpg" alt="Group photo of the summer school participants" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/102.jpeg"><img src="images/impressions/102.jpeg" alt="Lecture session" loading="lazy" /></a>
+      <a class="gallery-photo" href="images/impressions/106.jpeg"><img src="images/impressions/106.jpeg" alt="Lecture with audience" loading="lazy" /></a>
     </div>
   </div>
 </section>
+
+<!-- ── LIGHTBOX ─────────────────────────────────────────────────────────── -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" id="lb-close" aria-label="Close">×</button>
+  <button class="lb-prev" id="lb-prev" aria-label="Previous photo">←</button>
+  <div class="lb-stage"><img id="lb-img" src="" alt="" /></div>
+  <button class="lb-next" id="lb-next" aria-label="Next photo">→</button>
+  <div class="lb-count" id="lb-count"></div>
+</div>
 
 <!-- ── FOOTER ─────────────────────────────────────────────────────────────── -->
 <footer>
@@ -180,6 +234,7 @@
 </footer>
 
 <script>
+  /* ---- Mobile menu ---- */
   (function(){
     var btn   = document.getElementById('menu-btn');
     var links = document.querySelector('.nav-links');
@@ -195,6 +250,47 @@
         btn.classList.remove('open');
         btn.setAttribute('aria-expanded', 'false');
       });
+    });
+  })();
+  /* ---- Lightbox: click a photo to view it large; arrows / Esc to navigate ---- */
+  (function(){
+    var items = Array.prototype.slice.call(document.querySelectorAll('#gallery .gallery-photo'));
+    var box   = document.getElementById('lightbox');
+    var img   = document.getElementById('lb-img');
+    var count = document.getElementById('lb-count');
+    if (!items.length || !box) return;
+    var cur = 0, lastFocus = null;
+    function show(i){
+      cur = (i + items.length) % items.length;
+      img.src = items[cur].getAttribute('href');
+      img.alt = items[cur].querySelector('img').alt;
+      count.textContent = (cur + 1) + ' / ' + items.length;
+    }
+    function open(i){
+      lastFocus = document.activeElement;
+      show(i);
+      box.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('lb-close').focus();
+    }
+    function close(){
+      box.classList.remove('open');
+      document.body.style.overflow = '';
+      img.src = '';
+      if (lastFocus) lastFocus.focus();
+    }
+    items.forEach(function(a, i){
+      a.addEventListener('click', function(e){ e.preventDefault(); open(i); });
+    });
+    document.getElementById('lb-close').addEventListener('click', close);
+    document.getElementById('lb-prev').addEventListener('click', function(){ show(cur - 1); });
+    document.getElementById('lb-next').addEventListener('click', function(){ show(cur + 1); });
+    box.addEventListener('click', function(e){ if (e.target === box || e.target.classList.contains('lb-stage')) close(); });
+    document.addEventListener('keydown', function(e){
+      if (!box.classList.contains('open')) return;
+      if (e.key === 'Escape')     close();
+      if (e.key === 'ArrowLeft')  show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
     });
   })();
 </script>
